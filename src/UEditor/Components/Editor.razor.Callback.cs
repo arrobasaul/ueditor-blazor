@@ -2,92 +2,91 @@
 using Microsoft.JSInterop;
 using System.Threading.Tasks;
 
-namespace UEditor
+namespace UEditor;
+
+public partial class Editor : ComponentBase
 {
-    public partial class Editor : ComponentBase
+    [Parameter] public EventCallback<string> OnFocus { get; set; }
+
+    [Parameter] public EventCallback<string> OnBlur { get; set; }
+
+    [Parameter] public EventCallback<string> OnEscPress { get; set; }
+
+    [Parameter] public EventCallback<string> OnCtrlEnterPress { get; set; }
+
+    [Parameter] public EventCallback<string> OnSelect { get; set; }
+
+    [JSInvokable]
+    public async Task HandleRendered()
     {
-        [Parameter] public EventCallback<string> OnFocus { get; set; }
-
-        [Parameter] public EventCallback<string> OnBlur { get; set; }
-
-        [Parameter] public EventCallback<string> OnEscPress { get; set; }
-
-        [Parameter] public EventCallback<string> OnCtrlEnterPress { get; set; }
-
-        [Parameter] public EventCallback<string> OnSelect { get; set; }
-
-        [JSInvokable]
-        public async Task HandleRendered()
+        _editorRendered = true;
+        if (!string.IsNullOrWhiteSpace(Value) && HtmlChanged.HasDelegate)
         {
-            _editorRendered = true;
-            if (!string.IsNullOrWhiteSpace(Value) && HtmlChanged.HasDelegate)
-            {
-                Html = await GetHTML();
-                await HtmlChanged.InvokeAsync(Html);
-            }
+            Html = await GetHTML();
+            await HtmlChanged.InvokeAsync(Html);
+        }
+    }
+
+    [JSInvokable]
+    public async Task HandleInput(string value)
+    {
+        _value = value;
+        _waitingUpdate = false;
+
+        if (ValueChanged.HasDelegate)
+        {
+            await ValueChanged.InvokeAsync(value);
         }
 
-        [JSInvokable]
-        public async Task HandleInput(string value)
+        if (HtmlChanged.HasDelegate)
         {
-            _value = value;
-            _waitingUpdate = false;
-
-            if (ValueChanged.HasDelegate)
-            {
-                await ValueChanged.InvokeAsync(value);
-            }
-
-            if (HtmlChanged.HasDelegate)
-            {
-                Html = await GetHTML();
-                await HtmlChanged.InvokeAsync(Html);
-            }
+            Html = await GetHTML();
+            await HtmlChanged.InvokeAsync(Html);
         }
+    }
 
-        [JSInvokable]
-        public void HandleFocus(string value)
+    [JSInvokable]
+    public void HandleFocus(string value)
+    {
+        if (OnFocus.HasDelegate)
         {
-            if (OnFocus.HasDelegate)
-            {
-                OnFocus.InvokeAsync(value);
-            }
+            OnFocus.InvokeAsync(value);
         }
+    }
 
-        [JSInvokable]
-        public void HandleBlur(string value)
+    [JSInvokable]
+    public void HandleBlur(string value)
+    {
+        if (OnBlur.HasDelegate)
         {
-            if (OnBlur.HasDelegate)
-            {
-                OnBlur.InvokeAsync(value);
-            }
+            OnBlur.InvokeAsync(value);
         }
+    }
 
-        [JSInvokable]
-        public void HandleEscPress(string value)
+    [JSInvokable]
+    public void HandleEscPress(string value)
+    {
+        if (OnEscPress.HasDelegate)
         {
-            if (OnEscPress.HasDelegate)
-            {
-                OnEscPress.InvokeAsync(value);
-            }
+            OnEscPress.InvokeAsync(value);
         }
+    }
 
-        [JSInvokable]
-        public void HandleCtrlEnterPress(string value)
+    [JSInvokable]
+    public void HandleCtrlEnterPress(string value)
+    {
+        if (OnCtrlEnterPress.HasDelegate)
         {
-            if (OnCtrlEnterPress.HasDelegate)
-            {
-                OnCtrlEnterPress.InvokeAsync(value);
-            }
+            OnCtrlEnterPress.InvokeAsync(value);
         }
+    }
 
-        [JSInvokable]
-        public void HandleSelect(string value)
+    [JSInvokable]
+    public void HandleSelect(string value)
+    {
+        if (OnSelect.HasDelegate)
         {
-            if (OnSelect.HasDelegate)
-            {
-                OnSelect.InvokeAsync(value);
-            }
+            OnSelect.InvokeAsync(value);
         }
     }
 }
